@@ -1,0 +1,50 @@
+Saathi production privacy/security update — December 12, 2026
+
+IMPLEMENTED LOCALLY, NOT DEPLOYED OR PUBLICLY RELEASED.
+
+Implemented:
+- Replacement Node API with Firebase Admin token/revocation checks, pinned project,
+  authenticated ownership, input validation, bounded queries and rate limiting.
+- Durable Firestore account/consent, chat, posts/comments, blocks and report data.
+- Account deletion after recent sign-in; a persistent transaction barrier prevents
+  data resurrection. Partial server failures are retryable. A content-free hashed
+  marker remains after account deletion to block in-flight writes.
+- In-app privacy/account page, reauthentication, account deletion, local cleanup,
+  separate AI data consent and consent withdrawal; web deletion flow provided.
+- Community terms acceptance, pending-first moderation, user blocking/unblocking,
+  user/post/comment reports; moderator-only review and AI-response redaction.
+- AI prompt constraints, strict provider filters and rejection of partial blocked
+  output. AI disabled until provider/data terms are configured and reviewed.
+- Draft privacy/terms pages with real runtime operator/contact/retention fields.
+  Production startup fails until these are supplied and explicitly reviewed.
+- HTTPS-only API configuration; old backend removed as the automatic destination.
+- UTC chat history; unanswered screening items cannot silently score as zero.
+- Fictional provider listings removed; booking unavailability is explicit.
+- Android cloud backup/device-transfer exclusions and cleartext traffic disabled.
+- Production build preflight; next app version is 1.0.2 (8).
+
+Verification:
+- Flutter regression suite: 18 tests pass.
+- Flutter analysis: no errors/warnings; existing informational deprecations remain.
+- API/privacy/AI unit suite: 8 tests pass.
+- Firebase Auth + Firestore emulator integration: passes using synthetic accounts.
+  Includes real token verification, cross-account denials, moderation/blocking,
+  server-only Firestore rules, deletion failure/retry and write barrier.
+- Dependency audit after Firebase Admin update: zero vulnerabilities reported.
+- Android manifest/resource validation: see accompanying validation evidence.
+
+Unresolved:
+- Original gen-ai-g6tt Render service/repository/database access. The logged-in
+  Render workspace contains 16 services but does not list this service.
+- Real support/privacy email, developer name, retention/backup details, moderator
+  staffing and provider sensitive-data terms.
+- Review/deploy compatible Firestore rules and API; coordinate with older app
+  versions. Replacement rules deny direct clients and cannot be blindly applied.
+- Secure handling/deletion of records in the original backend schema.
+- Public working privacy/deletion URLs, live controlled-account negative tests,
+  final Play disclosures and actual Android-device end-to-end testing.
+- Rebuild and sign a new AAB with the verified HTTPS API after those steps pass.
+
+The earlier signed Saathi 1.0.1 (7) AAB predates these changes. Key activation
+alone does not make that binary production-ready. No new AAB or deployment is
+claimed in this update, and no production data was queried or deleted.

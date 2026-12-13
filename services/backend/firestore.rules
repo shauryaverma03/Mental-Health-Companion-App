@@ -1,0 +1,8 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  // Server-only collections. Firebase Admin bypasses rules; its API validates
+  // tokens, owner identity, current consent, deletion barriers and moderator roles.
+  match /{document=**} { allow read, write: if false; }
+ }
+}

@@ -1,0 +1,20 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createApp,VERSION,ApiError} from '../src/app.js';
+const now=1800000000000;
+async function harness(t){
+ const calls=[];
+ const users=new Map();
+ const store={assertActive:async uid=>{if(uid==='deleting')throw new ApiError(409,'Deleting');},profile:async uid=>users.get(uid)||{},consent:async(uid,consent)=>users.set(uid,{consent}),history:async(uid,date)=>{calls.push(['history',uid,date]);return[];},deleteAccount:async uid=>{calls.push(['delete',uid]);},reports:async()=>[],addChat:async()=>({userId:'u1',botId:'b1'}),report:async(uid,b)=>{calls.push(['report',uid,b]);return{id:'r1'};}};
+ const config={projectId:'demo-saathi',communityApproved:true,aiApproved:true,moderatorUids:['moderator']};
+ const auth={verifyIdToken:async(token,revoked)=>{assert.equal(revoked,true);if(['invalid','expired','revoked'].includes(token))throw Error('invalid');return {uid:token,aud:token==='foreign'?'wrong-project':config.projectId,iss:`https://securetoken.google.com/${config.projectId}`,auth_time:now/1000-(token==='stale'?600:0)};}};
+ const server=createApp({auth,store,config,generate:async()=> 'safe mock reply',clock:()=>now}).listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));t.after(()=>new Promise(resolve=>server.close(resolve)));
+ const request=async(path,{token='alice',method='GET',body}={})=>fetch(`http://127.0.0.1:${server.address().port}${path}`,{method,headers:{...(token?{Authorization:`Bearer ${token}`} : {}),'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
+ return {request,calls,users};
+}
+test('missing, expired, revoked and foreign-project tokens are denied',async t=>{const{request,calls}=await harness(t);for(const token of ['', 'invalid','expired','revoked','foreign'])assert.equal((await request('/api/v1/chat/get/alice/2026-12-12',{token})).status,401);assert.deepEqual(calls,[]);});
+test('another user path and forged body owner never reach persistence or AI',async t=>{const{request,calls}=await harness(t);assert.equal((await request('/api/v1/chat/get/bob/2026-12-12')).status,403);assert.equal((await request('/api/v1/chat/add',{method:'POST',body:{userId:'bob',message:'private'}})).status,403);assert.deepEqual(calls,[]);});
+test('deletion requires fresh authentication and exact confirmation',async t=>{const{request,calls}=await harness(t);assert.equal((await request('/api/v1/account/delete',{method:'POST',token:'stale',body:{confirmation:'DELETE'}})).status,401);assert.equal((await request('/api/v1/account/delete',{method:'POST',body:{confirmation:'yes'}})).status,400);assert.deepEqual(calls,[]);assert.equal((await request('/api/v1/account/delete',{method:'POST',body:{confirmation:'DELETE'}})).status,200);assert.deepEqual(calls,[['delete','alice']]);});
+test('AI requires current separate consent and withdrawal stops sending',async t=>{const{request}=await harness(t);const send=()=>request('/api/v1/chat/add',{method:'POST',body:{userId:'alice',message:'Hello'}});assert.equal((await send()).status,403);await request('/api/v1/account/consent',{method:'POST',body:{version:VERSION,terms:true,ai:true}});assert.equal((await send()).status,201);await request('/api/v1/account/consent',{method:'POST',body:{version:VERSION,terms:true,ai:false}});assert.equal((await send()).status,403);});
+test('deleting accounts cannot write and ordinary users cannot read moderation queue',async t=>{const{request}=await harness(t);assert.equal((await request('/api/v1/reports',{token:'deleting',method:'POST',body:{type:'ai',contentId:'b1',reason:'unsafe'}})).status,409);assert.equal((await request('/api/v1/moderation/reports')).status,403);assert.equal((await request('/api/v1/moderation/reports',{token:'moderator'})).status,200);});
+test('impossible dates and arbitrary report fields rejected',async t=>{const{request}=await harness(t);assert.equal((await request('/api/v1/chat/get/alice/2026-02-30')).status,400);assert.equal((await request('/api/v1/reports',{method:'POST',body:{type:'ai',contentId:'b1',reason:'unsafe',reporterId:'bob'}})).status,400);});

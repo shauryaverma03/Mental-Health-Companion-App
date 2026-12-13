@@ -1,0 +1,24 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Saathi Flutter",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}/apps/flutter",
+      "program": "lib/main.dart"
+    },
+    {
+      "name": "Saathi Flutter (local emulators)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}/apps/flutter",
+      "program": "lib/main_local.dart",
+      "toolArgs": [
+        "--dart-define=LOCAL_SIMULATOR_MODE=true",
+        "--dart-define=ALLOW_LOCAL_BACKEND=true",
+        "--dart-define=BACKEND_URL=http://127.0.0.1:3002"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "folders": [
+    {
+      "name": "Flutter \u00b7 Google Play",
+      "path": "apps/flutter"
+    },
+    {
+      "name": "Swift \u00b7 Native iOS",
+      "path": "apps/ios-native"
+    },
+    {
+      "name": "Web \u00b7 React",
+      "path": "apps/web"
+    },
+    {
+      "name": "API \u00b7 Node",
+      "path": "services/backend"
+    },
+    {
+      "name": "Documentation",
+      "path": "docs"
+    },
+    {
+      "name": "Scripts",
+      "path": "scripts"
+    }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/.dart_tool": true,
+      "**/build": true,
+      "**/node_modules": true,
+      "**/Pods": true
+    },
+    "search.exclude": {
+      "**/.dart_tool": true,
+      "**/build": true,
+      "**/node_modules": true,
+      "**/Pods": true
+    }
+  }
+}

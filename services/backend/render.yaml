@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: saathi-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PUBLIC_DEVELOPER_NAME
+        sync: false
+      - key: PUBLIC_SUPPORT_EMAIL
+        sync: false
+      - key: PUBLIC_RETENTION_DETAILS
+        sync: false
+      - key: FIREBASE_WEB_CONFIG
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: PRIVACY_APPROVED
+        value: 'false'
+      - key: AI_APPROVED
+        value: 'false'
+      - key: COMMUNITY_APPROVED
+        value: 'false'

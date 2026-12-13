@@ -1,0 +1,56 @@
+# OS/editor and generated files
+.DS_Store
+*.class
+*.log
+*.pyc
+__pycache__/
+*.swp
+*.iml
+*.ipr
+*.iws
+.idea/
+.atom/
+.history/
+.svn/
+.build/
+.buildlog/
+.swiftpm/
+**/xcuserdata/
+
+# Dependencies and build outputs, at any app depth
+node_modules/
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.pub-cache/
+**/.pub/
+**/build/
+**/Pods/
+**/.symlinks/
+**/doc/api/
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Flutter/.last_build_id
+**/android/.gradle/
+**/android/local.properties
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+app.*.symbols
+app.*.map.json
+
+# Private configuration and signing material
+.env
+.env.*
+!.env.example
+serviceAccountKey.json
+**/key.properties
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+
+# Local QA, private release artifacts, and signing-reset backups
+/local/
+*.aab
+*.apk

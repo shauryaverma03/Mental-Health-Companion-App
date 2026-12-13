@@ -1,0 +1,32 @@
+import {initializeApp,applicationDefault,cert} from 'firebase-admin/app';
+import {getAuth} from 'firebase-admin/auth';
+import {getFirestore} from 'firebase-admin/firestore';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import express from 'express';
+import {createApp} from './app.js';
+import {FirestoreStore} from './store.js';
+import {generateReply} from './ai.js';
+import {policyHtml} from './policy.js';
+const projectId='saathi-9c122';
+const config={projectId,developer:process.env.PUBLIC_DEVELOPER_NAME,supportEmail:process.env.PUBLIC_SUPPORT_EMAIL,retentionDetails:process.env.PUBLIC_RETENTION_DETAILS,privacyApproved:process.env.PRIVACY_APPROVED==='true',aiApproved:process.env.AI_APPROVED==='true',communityApproved:process.env.COMMUNITY_APPROVED==='true',moderatorUids:(process.env.MODERATOR_UIDS||'').split(',').filter(Boolean),firebaseWeb:process.env.FIREBASE_WEB_CONFIG?JSON.parse(process.env.FIREBASE_WEB_CONFIG):null};
+if(process.env.NODE_ENV==='production'){
+ if(!config.privacyApproved||!config.retentionDetails||!config.developer||!/^\S+@\S+\.\S+$/.test(config.supportEmail||'')||config.firebaseWeb?.projectId!==projectId)throw new Error('Set approved public privacy information and Firebase web config before production startup.');
+ if(process.env.FIREBASE_AUTH_EMULATOR_HOST||process.env.FIRESTORE_EMULATOR_HOST)throw new Error('Emulators must not be enabled in production.');
+ if(config.aiApproved&&(!process.env.GEMINI_API_KEY||!process.env.GEMINI_MODEL||process.env.AI_DATA_TERMS_REVIEWED!=='true'))throw new Error('AI requires a reviewed data-processing agreement and configured provider.');
+ if(config.communityApproved&&(!config.moderatorUids.length||process.env.MODERATION_OPERATIONS_CONFIRMED!=='true'))throw new Error('Community requires a staffed moderation operation.');
+}
+const creds=process.env.FIREBASE_SERVICE_ACCOUNT_JSON?JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON):null;
+if(creds&&creds.project_id!==projectId)throw new Error('Wrong Firebase service-account project.');
+initializeApp({projectId,credential:creds?cert(creds):applicationDefault()});
+const store=new FirestoreStore(getFirestore());
+const app=createApp({auth:getAuth(),store,generate:generateReply,config});
+app.set('trust proxy',1);
+app.use((req,res,next)=>{res.set('Content-Security-Policy',"default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self'; connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com https://securetoken.googleapis.com; frame-src https://*.firebaseapp.com https://accounts.google.com; img-src 'self' data:; base-uri 'none'; form-action 'self'");next();});
+app.get('/privacy',(_,res)=>res.type('html').send(policyHtml(config)));
+app.get('/terms',(_,res)=>res.type('html').send(policyHtml(config,true)));
+const publicDir=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../public');
+app.get('/delete-account',(_,res)=>res.sendFile(path.join(publicDir,'delete-account.html')));
+app.get('/moderation',(_,res)=>res.sendFile(path.join(publicDir,'moderation.html')));
+app.use(express.static(publicDir));
+app.listen(process.env.PORT||3001,'0.0.0.0',()=>console.log('Saathi API listening. Request bodies and tokens are not logged.'));

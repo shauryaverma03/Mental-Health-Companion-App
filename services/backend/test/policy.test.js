@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {policyHtml} from '../src/policy.js';
+test('privacy draft clearly shows incomplete operator review and escapes operator input',()=>{const html=policyHtml({developer:'<script>unsafe</script>',supportEmail:'person@example.test'});assert.ok(html.includes('DRAFT'));assert.ok(!html.includes('<script>unsafe</script>'));assert.ok(html.includes('&lt;script&gt;unsafe'));assert.ok(html.includes('/delete-account'));assert.ok(html.includes('historical data'));});
