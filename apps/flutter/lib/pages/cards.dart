@@ -42,7 +42,7 @@ class FlashCard extends StatelessWidget {
     return WillPopScope(
       onWillPop: () => _onWillPop(context),
       child: Scaffold(
-        appBar: AppTheme.standardAppBar('Affirmations'),
+        appBar: AppTheme.dashboardAppBar('Affirmations'),
         body: Container(
           decoration: const BoxDecoration(
             gradient: AppTheme.backgroundGradient,

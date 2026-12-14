@@ -24,17 +24,6 @@ class _CommunityPageState extends State<CommunityPage> {
   bool _isLoading = false;
   bool _isPandaSleeping = false;
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (await reviewDataConsent(context, ai: false) && mounted) {
-        setState(() => _consentReviewed = true);
-        await _fetchCommunityMessages();
-      }
-    });
-  }
-
   Future<void> _fetchCommunityMessages() async {
     setState(() {
       _isLoading = true;
@@ -110,7 +99,7 @@ class _CommunityPageState extends State<CommunityPage> {
     return WillPopScope(
       onWillPop: () => _onWillPop(context),
       child: Scaffold(
-        appBar: AppTheme.standardAppBar('Community'),
+        appBar: AppTheme.dashboardAppBar('Community'),
         body: Container(
           decoration: const BoxDecoration(
             gradient: AppTheme.backgroundGradient,
@@ -214,63 +203,65 @@ class _CommunityPageState extends State<CommunityPage> {
                                       },
                                     ),
                 ),
-                Container(
-                  padding: const EdgeInsets.all(AppTheme.spaceMd),
-                  decoration: BoxDecoration(
-                    color: AppTheme.surface.withOpacity(0.8),
-                    border: Border(
-                      top: BorderSide(color: AppTheme.primaryLight, width: 1.0),
+                if (_consentReviewed)
+                  Container(
+                    padding: const EdgeInsets.all(AppTheme.spaceMd),
+                    decoration: BoxDecoration(
+                      color: AppTheme.surface.withOpacity(0.8),
+                      border: Border(
+                        top: BorderSide(
+                            color: AppTheme.primaryLight, width: 1.0),
+                      ),
                     ),
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: TextField(
-                          controller: _controller,
-                          style: AppTheme.body,
-                          decoration: InputDecoration(
-                            hintText: 'Write a post...',
-                            hintStyle: AppTheme.body
-                                .copyWith(color: AppTheme.textSecondary),
-                            contentPadding: const EdgeInsets.symmetric(
-                                vertical: 12.0, horizontal: AppTheme.spaceLg),
-                            filled: true,
-                            fillColor: AppTheme.surface,
-                            border: const OutlineInputBorder(
-                              borderRadius: BorderRadius.all(
-                                  Radius.circular(AppTheme.radiusPill)),
-                              borderSide: BorderSide.none,
-                            ),
-                            enabledBorder: const OutlineInputBorder(
-                              borderSide: BorderSide(
-                                  color: AppTheme.primaryPale, width: 1.0),
-                              borderRadius: BorderRadius.all(
-                                  Radius.circular(AppTheme.radiusPill)),
-                            ),
-                            focusedBorder: const OutlineInputBorder(
-                              borderSide: BorderSide(
-                                  color: AppTheme.primary, width: 2.0),
-                              borderRadius: BorderRadius.all(
-                                  Radius.circular(AppTheme.radiusPill)),
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: TextField(
+                            controller: _controller,
+                            style: AppTheme.body,
+                            decoration: InputDecoration(
+                              hintText: 'Write a post...',
+                              hintStyle: AppTheme.body
+                                  .copyWith(color: AppTheme.textSecondary),
+                              contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 12.0, horizontal: AppTheme.spaceLg),
+                              filled: true,
+                              fillColor: AppTheme.surface,
+                              border: const OutlineInputBorder(
+                                borderRadius: BorderRadius.all(
+                                    Radius.circular(AppTheme.radiusPill)),
+                                borderSide: BorderSide.none,
+                              ),
+                              enabledBorder: const OutlineInputBorder(
+                                borderSide: BorderSide(
+                                    color: AppTheme.primaryPale, width: 1.0),
+                                borderRadius: BorderRadius.all(
+                                    Radius.circular(AppTheme.radiusPill)),
+                              ),
+                              focusedBorder: const OutlineInputBorder(
+                                borderSide: BorderSide(
+                                    color: AppTheme.primary, width: 2.0),
+                                borderRadius: BorderRadius.all(
+                                    Radius.circular(AppTheme.radiusPill)),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: AppTheme.spaceSm),
-                      Container(
-                        decoration: const BoxDecoration(
-                          color: AppTheme.primary,
-                          shape: BoxShape.circle,
+                        const SizedBox(width: AppTheme.spaceSm),
+                        Container(
+                          decoration: const BoxDecoration(
+                            color: AppTheme.primary,
+                            shape: BoxShape.circle,
+                          ),
+                          child: IconButton(
+                            icon: const Icon(Icons.send,
+                                color: AppTheme.textOnPrimary),
+                            onPressed: _isPosting ? null : _addPost,
+                          ),
                         ),
-                        child: IconButton(
-                          icon: const Icon(Icons.send,
-                              color: AppTheme.textOnPrimary),
-                          onPressed: _isPosting ? null : _addPost,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
               ],
             ),
           ),

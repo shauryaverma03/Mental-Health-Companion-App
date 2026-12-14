@@ -22,11 +22,43 @@
           }
         },
         {
+          "client_id": "659649077948-5q3ia1gr54aopvi920isiop3hc29jl8f.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.company.Saathi",
+            "certificate_hash": "72acd199f9b42f2fb78d001ffe3a668ee6cf3b3a"
+          }
+        },
+        {
+          "client_id": "659649077948-a5p5naaqhpk6vm5f9biao1hdi2q1arnd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.company.Saathi",
+            "certificate_hash": "a556e15d488f27b82700e38eee72256ae08d6815"
+          }
+        },
+        {
+          "client_id": "659649077948-el2ba37oc75nfiut7nrnukq563v69ddn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.company.Saathi",
+            "certificate_hash": "e4fd1bc72d4f549716c2143cd45a59c57bffa69b"
+          }
+        },
+        {
           "client_id": "659649077948-l0r159ft5sf906joaidi6d3grgct9ok8.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.company.Saathi",
             "certificate_hash": "30706a84bfb5dfa3e96bdf40f75dad62794c06d8"
+          }
+        },
+        {
+          "client_id": "659649077948-o3nes4ip09f5agj1g42j7cf1119fvigs.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.company.Saathi",
+            "certificate_hash": "0463bd1c60ef06b781c1bb1340eae82b2321e37b"
           }
         },
         {

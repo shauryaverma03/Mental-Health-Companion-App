@@ -1,80 +1,68 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'auth_errors.dart';
 
 class AuthService {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final GoogleSignIn _googleSignIn = GoogleSignIn();
+  final FirebaseAuth? _firebaseAuth;
+  final GoogleSignIn _googleSignIn;
 
-  // Sign in with email and password
+  AuthService({FirebaseAuth? auth, GoogleSignIn? googleSignIn})
+      : _firebaseAuth = auth,
+        _googleSignIn = googleSignIn ?? GoogleSignIn(scopes: ['email']);
+
+  FirebaseAuth get _auth => _firebaseAuth ?? FirebaseAuth.instance;
+
   Future<UserCredential?> signInWithEmailPassword(
-      String email, String password) async {
-    try {
-      UserCredential userCredential = await _auth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-      return userCredential;
-    } on FirebaseAuthException catch (e) {
-      throw Exception(e.message ?? 'An error occurred during sign in.');
-    } catch (e) {
-      throw Exception(e.toString());
-    }
+      String email, String password) {
+    return _auth.signInWithEmailAndPassword(
+        email: email.trim(), password: password);
   }
 
-  // Sign up with email and password
   Future<UserCredential?> signUpWithEmailPassword(
       String email, String password, String name) async {
+    final credential = await _auth.createUserWithEmailAndPassword(
+        email: email.trim(), password: password);
     try {
-      UserCredential userCredential =
-          await _auth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-
-      // Update the display name
-      await userCredential.user?.updateDisplayName(name);
-      // Reload the user so the updated display name is immediately available
-      await userCredential.user?.reload();
-
-      return userCredential;
-    } on FirebaseAuthException catch (e) {
-      throw Exception(e.message ?? 'An error occurred during sign up.');
-    } catch (e) {
-      throw Exception(e.toString());
+      await credential.user?.updateDisplayName(name.trim());
+      await credential.user?.reload();
+    } catch (_) {
+      // The account exists even if the profile update fails. Never delete it or
+      // invite a second signup attempt that would report email-already-in-use.
+      await _auth.signOut();
+      throw const AuthFlowException('profile-update-failed');
     }
+    return credential;
   }
 
-  // Sign in with Google
   Future<UserCredential?> signInWithGoogle() async {
     try {
-      // Trigger the authentication flow
-      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-
-      if (googleUser == null) {
-        // The user canceled the sign-in
+      final account = await _googleSignIn.signIn();
+      if (account == null) return null;
+      final tokens = await account.authentication;
+      if (tokens.idToken == null || tokens.idToken!.isEmpty) {
+        throw const AuthFlowException('google-token-missing');
+      }
+      return await _auth.signInWithCredential(GoogleAuthProvider.credential(
+          accessToken: tokens.accessToken, idToken: tokens.idToken));
+    } on PlatformException catch (error) {
+      if (error.code == 'sign_in_canceled' ||
+          error.code == 'sign_in_cancelled') {
         return null;
       }
-
-      // Obtain the auth details from the request
-      final GoogleSignInAuthentication googleAuth =
-          await googleUser.authentication;
-
-      // Create a new credential
-      final AuthCredential credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
-        idToken: googleAuth.idToken,
-      );
-
-      // Once signed in, return the UserCredential
-      return await _auth.signInWithCredential(credential);
-    } on FirebaseAuthException catch (e) {
-      throw Exception(e.message ?? 'An error occurred during Google sign in.');
-    } catch (e) {
-      throw Exception(e.toString());
+      rethrow;
     }
   }
 
-  // Sign out
+  Future<void> sendPasswordReset(String email) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email.trim());
+    } on FirebaseAuthException catch (error) {
+      // Keep the response the same for existing and unknown accounts.
+      if (error.code != 'user-not-found') rethrow;
+    }
+  }
+
   Future<void> signOut() async {
     try {
       await _googleSignIn.signOut();

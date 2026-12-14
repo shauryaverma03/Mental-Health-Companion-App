@@ -1,3 +1,4 @@
+import 'package:saathi/release_features.dart';
 import 'package:flutter/material.dart';
 import 'package:saathi/pages/breathe.dart'; //
 import 'package:saathi/pages/cbt/disclaimer.dart'; //
@@ -42,14 +43,14 @@ class _NavigateState extends State<Navigate> {
             children: [
               BasicButton('Type', onType),
               BasicButton('Journal', onJournal),
-              BasicButton('Community', onCommunity),
+              if (enableChatAndCommunity) BasicButton('Community', onCommunity),
             ],
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               BasicButton('Meditation', onMeditation),
-              BasicButton('Chat', onChat),
+              if (enableChatAndCommunity) BasicButton('Chat', onChat),
               BasicButton('Music', onMusic),
             ],
           ),

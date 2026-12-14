@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Saathi Design System — centralised visual tokens.
 /// Import this file in any screen to get consistent styling.
@@ -88,6 +89,18 @@ class AppTheme {
   );
 
   // ── APPBAR STYLE ──
+  static AppBar dashboardAppBar(String title) => AppBar(
+        title: Text(title, style: heading2.copyWith(color: primaryDark)),
+        backgroundColor: primaryLight,
+        foregroundColor: primaryDark,
+        systemOverlayStyle: SystemUiOverlayStyle.dark.copyWith(
+          statusBarColor: Colors.transparent,
+        ),
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+      );
+
   static AppBar standardAppBar(String title, {List<Widget>? actions}) {
     return AppBar(
       title: Text(

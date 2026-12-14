@@ -9,7 +9,7 @@ Future<void> main() async {
   }
   await app.launchApp(configureAuth: () async {
     final auth = FirebaseAuth.instance;
-    await auth.useAuthEmulator('127.0.0.1', 9098);
+    await auth.useAuthEmulator('127.0.0.1', 9098, automaticHostMapping: false);
     await auth.signOut();
     if (!const bool.fromEnvironment('LOCAL_AUTO_SIGN_IN')) return;
     try {

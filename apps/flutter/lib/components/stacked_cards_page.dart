@@ -1,3 +1,4 @@
+import 'package:saathi/release_features.dart';
 import 'package:flutter/material.dart';
 import 'package:saathi/pages/breathe.dart';
 import 'package:saathi/pages/community.dart';
@@ -26,7 +27,8 @@ class _StackedCardsPageState extends State<StackedCardsPage> {
       {'text': 'Breathe', 'function': () => onBreathe()},
       {'text': 'Type', 'function': () => onType()},
       {'text': 'Journal', 'function': () => onJournal()},
-      {'text': 'Community', 'function': () => onCommunity()},
+      if (enableChatAndCommunity)
+        {'text': 'Community', 'function': () => onCommunity()},
       {'text': 'Meditation', 'function': () => onMeditation()},
     ];
   }

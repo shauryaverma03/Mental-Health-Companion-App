@@ -1,3 +1,4 @@
+import 'package:saathi/release_features.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -9,6 +10,13 @@ import '../services/privacy_service.dart';
 import '../themes/app_theme.dart';
 
 Future<bool> reviewDataConsent(BuildContext context, {required bool ai}) async {
+  if (BackendClient.baseUrl.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      content: Text(
+          'This build has no server connected. Community and Panda Chat are unavailable.'),
+    ));
+    return false;
+  }
   final service = PrivacyService();
   try {
     final account = await service.account();
@@ -24,9 +32,12 @@ Future<bool> reviewDataConsent(BuildContext context, {required bool ai}) async {
               title:
                   Text(ai ? 'Before you chat with Panda' : 'Community terms'),
               content: SingleChildScrollView(
-                  child: Text(ai
-                      ? 'Panda is an AI wellbeing companion, not a therapist or emergency service. Responses may be inaccurate. Your messages are sent through Saathi’s server to Google Gemini and saved with the replies in your account. Do not include identifying or sensitive information. You can report responses, withdraw AI consent, or delete your account in Privacy & account. Read the privacy policy before choosing Agree.'
-                      : 'Posts and comments are visible to signed-in users after moderator approval. Do not share private information. Harassment, hate, exploitation, threats, self-harm instructions, spam, and illegal content are prohibited. Report content and users, and block users from Post Details. Reports are not an emergency response channel. Read the community terms before choosing Agree.')),
+                  child: Text(ai &&
+                          const bool.fromEnvironment('LOCAL_SIMULATOR_MODE')
+                      ? 'Local test only. Messages are saved in the local emulator. Panda replies are simulated. Use fictional details.'
+                      : ai
+                          ? 'Panda is an AI wellbeing companion, not a therapist or emergency service. Responses may be inaccurate. Your messages are sent through Saathi’s server to Google Gemini and saved with the replies in your account. Do not include identifying or sensitive information. You can report responses, withdraw AI consent, or delete your account in Privacy & account. Read the privacy policy before choosing Agree.'
+                          : 'Posts and comments are visible to signed-in users after moderator approval. Do not share private information. Harassment, hate, exploitation, threats, self-harm instructions, spam, and illegal content are prohibited. Report content and users, and block users from Post Details. Reports are not an emergency response channel. Read the community terms before choosing Agree.')),
               actions: [
                 TextButton(
                     onPressed: () => launchUrl(
@@ -124,7 +135,7 @@ class _PrivacyAccountPageState extends State<PrivacyAccountPage> {
         builder: (dialog) => AlertDialog(
                 title: const Text('Delete account and data?'),
                 content: const Text(
-                    'This permanently removes your API chats, authored community posts/comments, related reports, preferences, and sign-in account. Local journals and buddy details on this device will be erased after server deletion succeeds. Clear app storage on your other devices. This cannot be undone.'),
+                    'This permanently removes your sign-in account and associated server data. Local journals and buddy details on this device will be erased after server deletion succeeds. Clear app storage on your other devices. This cannot be undone.'),
                 actions: [
                   TextButton(
                       onPressed: () => Navigator.pop(dialog, false),
@@ -164,8 +175,9 @@ class _PrivacyAccountPageState extends State<PrivacyAccountPage> {
         const Text('Your data, your choices',
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
         const SizedBox(height: 16),
-        const Text(
-            'Journals, buddy details and assessment answers stay on your device in this version. Optional AI chat sends messages to Google Gemini through Saathi’s API. Community contributions are shared with signed-in users after moderation. Saathi is not a healthcare or emergency service.'),
+        const Text(enableChatAndCommunity
+            ? 'Journals, buddy details and assessment answers stay on your device in this version. Optional AI chat sends messages to Google Gemini through Saathi’s API. Community contributions are shared with signed-in users after moderation. Saathi is not a healthcare or emergency service.'
+            : 'Journals, buddy details and assessment answers stay on your device. Saathi is not a healthcare or emergency service.'),
         ListTile(
             title: const Text('Privacy policy'),
             trailing: const Icon(Icons.open_in_new),
@@ -176,44 +188,47 @@ class _PrivacyAccountPageState extends State<PrivacyAccountPage> {
                   mounted)
                 setState(() => message = 'Could not open the privacy policy.');
             }),
-        ListTile(
-            title: const Text('Community terms'),
-            onTap: () => launchUrl(Uri.parse('${BackendClient.baseUrl}/terms'),
-                mode: LaunchMode.externalApplication)),
-        ListTile(
-            title: const Text('Withdraw AI consent'),
-            subtitle: const Text(
-                'Stops future AI messages. Existing history remains until account deletion.'),
-            onTap: busy
-                ? null
-                : () => _run(() async {
-                      await PrivacyService().consent(ai: false);
-                      if (mounted)
-                        setState(() => message = 'AI consent withdrawn.');
-                    })),
-        const Divider(),
-        const Text('Blocked community users'),
-        FutureBuilder<Map<String, dynamic>>(
-            future: PrivacyService().account(),
-            builder: (context, snapshot) {
-              final blocked = snapshot.data?['blocked'] as List? ?? [];
-              return Column(
-                  children: blocked
-                      .map((uid) => ListTile(
-                          title: const Text('Blocked community user'),
-                          subtitle: Text(uid.toString()),
-                          trailing: TextButton(
-                              onPressed: busy
-                                  ? null
-                                  : () => _run(() async {
-                                        await PrivacyService().block(
-                                            uid.toString(),
-                                            blocked: false);
-                                        if (mounted) setState(() {});
-                                      }),
-                              child: const Text('Unblock'))))
-                      .toList());
-            }),
+        if (enableChatAndCommunity) ...[
+          ListTile(
+              title: const Text('Community terms'),
+              onTap: () => launchUrl(
+                  Uri.parse('${BackendClient.baseUrl}/terms'),
+                  mode: LaunchMode.externalApplication)),
+          ListTile(
+              title: const Text('Withdraw AI consent'),
+              subtitle: const Text(
+                  'Stops future AI messages. Existing history remains until account deletion.'),
+              onTap: busy
+                  ? null
+                  : () => _run(() async {
+                        await PrivacyService().consent(ai: false);
+                        if (mounted)
+                          setState(() => message = 'AI consent withdrawn.');
+                      })),
+          const Divider(),
+          const Text('Blocked community users'),
+          FutureBuilder<Map<String, dynamic>>(
+              future: PrivacyService().account(),
+              builder: (context, snapshot) {
+                final blocked = snapshot.data?['blocked'] as List? ?? [];
+                return Column(
+                    children: blocked
+                        .map((uid) => ListTile(
+                            title: const Text('Blocked community user'),
+                            subtitle: Text(uid.toString()),
+                            trailing: TextButton(
+                                onPressed: busy
+                                    ? null
+                                    : () => _run(() async {
+                                          await PrivacyService().block(
+                                              uid.toString(),
+                                              blocked: false);
+                                          if (mounted) setState(() {});
+                                        }),
+                                child: const Text('Unblock'))))
+                        .toList());
+              }),
+        ],
         const Divider(),
         FilledButton(
             onPressed: busy ? null : _delete,

@@ -1,3 +1,4 @@
+import 'package:saathi/release_features.dart';
 import 'package:flutter/material.dart';
 import 'package:saathi/pages/breathe.dart';
 import 'package:saathi/pages/chat_screen.dart';
@@ -32,12 +33,14 @@ class BentoGridWidget extends StatelessWidget {
               context, 'Type', Colors.purpleAccent, () => onType(context)),
           _buildModernCard(
               context, 'Journal', Colors.tealAccent, () => onJournal(context)),
-          _buildModernCard(context, 'Community', Colors.amberAccent,
-              () => onCommunity(context)),
+          if (enableChatAndCommunity)
+            _buildModernCard(context, 'Community', Colors.amberAccent,
+                () => onCommunity(context)),
           _buildModernCard(context, 'Meditation', Colors.cyanAccent,
               () => onMeditation(context)),
-          _buildModernCard(
-              context, 'Chat', Colors.deepPurpleAccent, () => onChat(context)),
+          if (enableChatAndCommunity)
+            _buildModernCard(context, 'Chat', Colors.deepPurpleAccent,
+                () => onChat(context)),
           _buildModernCard(
               context, 'Hero', Colors.lightBlueAccent, () => onHero(context)),
         ],

@@ -70,6 +70,8 @@
 	<array>
 		<string>tel</string>
 	</array>
+	<key>GIDClientID</key>
+	<string>659649077948-7vnfnhcf5a6viut74j5r4kvs6cdv9otm.apps.googleusercontent.com</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

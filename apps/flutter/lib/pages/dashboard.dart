@@ -1,3 +1,4 @@
+import 'package:saathi/release_features.dart';
 import 'privacy_account.dart';
 import 'package:saathi/services/auth_service.dart';
 import 'package:flutter/material.dart';
@@ -29,8 +30,8 @@ class _DashboardPageState extends State<DashboardPage> {
   int _selectedIndex = 0;
 
   final List<Widget> _screens = [
-    const DashboardContent(),
-    const CommunityPage(),
+    const SafeArea(bottom: false, child: DashboardContent()),
+    if (enableChatAndCommunity) const CommunityPage(),
     FlashCard(),
   ];
 
@@ -61,12 +62,9 @@ class _DashboardPageState extends State<DashboardPage> {
           decoration: const BoxDecoration(
             gradient: AppTheme.backgroundGradient,
           ),
-          child: SafeArea(
-            bottom: false,
-            child: IndexedStack(
-              index: _selectedIndex,
-              children: _screens,
-            ),
+          child: IndexedStack(
+            index: _selectedIndex,
+            children: _screens,
           ),
         ),
         bottomNavigationBar: Container(
@@ -285,7 +283,9 @@ class DashboardContent extends StatelessWidget {
                             Padding(
                               padding: const EdgeInsets.fromLTRB(18.0, 0, 0, 0),
                               child: Text(
-                                'Panda loves to talk!',
+                                enableChatAndCommunity
+                                    ? 'Panda loves to talk!'
+                                    : 'Take a moment',
                                 style: AppTheme.heading2.copyWith(
                                   color: AppTheme.primaryDark,
                                 ),
@@ -300,7 +300,9 @@ class DashboardContent extends StatelessWidget {
                                     context,
                                     MaterialPageRoute(
                                         builder: (context) =>
-                                            const ChatScreen()));
+                                            enableChatAndCommunity
+                                                ? const ChatScreen()
+                                                : const BreathingScreen()));
                               },
                               child: Container(
                                 decoration: BoxDecoration(
@@ -316,7 +318,9 @@ class DashboardContent extends StatelessWidget {
                                       MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
-                                      'Chat with Panda',
+                                      enableChatAndCommunity
+                                          ? 'Chat with Panda'
+                                          : 'Breathe',
                                       style: AppTheme.button
                                           .copyWith(fontSize: 18),
                                     ),
@@ -473,8 +477,10 @@ class CustomBottomNavBar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           _buildNavItem(Icons.home_rounded, 'Home', 0),
-          _buildNavItem(Icons.groups_rounded, 'Community', 1),
-          _buildNavItem(Icons.style_rounded, 'Cards', 2),
+          if (enableChatAndCommunity)
+            _buildNavItem(Icons.groups_rounded, 'Community', 1),
+          _buildNavItem(
+              Icons.style_rounded, 'Cards', enableChatAndCommunity ? 2 : 1),
         ],
       ),
     );
