@@ -1,4 +1,5 @@
 import React from "react";
+import PlayLink from "./PlayLink";
 import Application from "./Application";
 
 const email = "shauryaverma036@gmail.com";
@@ -61,10 +62,8 @@ function Home() {
             Check in with your mood, journal a thought, or take a breathing
             break. Saathi is here for the small moments in your day.
           </p>
-          <a className="button" href="#explore">
-            Explore Saathi <span aria-hidden="true">↓</span>
-          </a>
-          <small>Coming soon to Google Play</small>
+          <PlayLink />
+          <small><a href="#explore">Explore Saathi <span aria-hidden="true">↓</span></a></small>
         </div>
         <div className="scene" aria-hidden="true">
           <i>✦</i>

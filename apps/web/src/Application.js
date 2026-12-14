@@ -1,4 +1,5 @@
 import React from "react";
+import PlayLink from "./PlayLink";
 
 const screens = [
   ["appSs1", "Welcome", "Saathi welcome screen with a meditation illustration"],
@@ -33,7 +34,8 @@ export default function Application() {
           ))}
         </div>
       </div>
-      <a href="/#explore">← Explore the features</a>
+      <PlayLink />
+      <small><a href="/#explore">← Explore the features</a></small>
     </section>
   );
 }
